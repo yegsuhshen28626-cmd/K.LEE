@@ -277,6 +277,7 @@ function connectLobby(){
     else if(m.t==="created"){q("pMkb").disabled=false;enter(m.id)}
     else if(m.t==="error"){q("pMkb").disabled=false;q("pErr").textContent=m.text}
   };
+  lob.onerror=()=>{q("pErr").textContent="서버 연결 오류: "+RWS+"/ws/lobby";};
   lob.onclose=()=>{
     clearInterval(lobT);
     if(wantLobby)setTimeout(connectLobby,Math.min(2000*2**Math.min(++lobRetry,5),60000));
@@ -307,7 +308,7 @@ q("pMk").onsubmit=e=>{
   const title=q("pTitle").value.trim();
   q("pErr").textContent="";
   if(!title){q("pErr").textContent="방 제목을 입력하십시오.";return}
-  if(!lob||lob.readyState!==1){q("pErr").textContent="서버에 연결되지 않았습니다.";return}
+  if(!lob||lob.readyState!==1){q("pErr").textContent="서버에 연결되지 않았습니다. ("+RWS+"/ws/lobby, 상태 "+(lob?lob.readyState:"없음")+")";return}
   try{localStorage.setItem("rooms_nick",q("pNick").value.trim())}catch(err){}
   q("pMkb").disabled=true;
   lob.send(JSON.stringify({t:"create",title,max:Number(q("pMax").value)}));
